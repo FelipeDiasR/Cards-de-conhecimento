@@ -8,6 +8,7 @@ export interface Flashcard {
 export interface Attempt {
   id: string;
   deckId: string;
+  deckName: string;
   studentName: string;
   studentPhone: string;
   finalScore: number;
@@ -24,4 +25,4 @@ export interface Deck {
   durationMinutes: number;
 }
 
-export type ViewMode = 'list' | 'play' | 'admin' | 'results';
+export type ViewMode = 'dashboard' | 'training' | 'editor' | 'results';
