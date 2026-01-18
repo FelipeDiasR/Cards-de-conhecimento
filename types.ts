@@ -1,0 +1,27 @@
+
+export interface Flashcard {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export interface Attempt {
+  id: string;
+  deckId: string;
+  studentName: string;
+  studentPhone: string;
+  finalScore: number;
+  completedAt: number;
+  totalCards: number;
+  answeredCards: number;
+}
+
+export interface Deck {
+  id: string;
+  name: string;
+  cards: Flashcard[];
+  createdAt: number;
+  durationMinutes: number;
+}
+
+export type ViewMode = 'list' | 'play' | 'admin' | 'results';
