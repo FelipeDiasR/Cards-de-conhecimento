@@ -27,9 +27,13 @@ const FlashcardPlayer: React.FC<FlashcardPlayerProps> = ({ deck, onFinish, onBac
 
   useEffect(() => {
     if (step === 'play' && !timerRef.current) {
+      // O tempo é herdado diretamente do deck definido pelo admin
       timerRef.current = setInterval(() => {
         setTimeLeft(t => {
-          if (t <= 1) { handleFinish(); return 0; }
+          if (t <= 1) { 
+            handleFinish(); 
+            return 0; 
+          }
           return t - 1;
         });
       }, 1000);
@@ -87,13 +91,38 @@ const FlashcardPlayer: React.FC<FlashcardPlayerProps> = ({ deck, onFinish, onBac
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh]">
         <div className="w-full max-w-lg bg-slate-900 border border-white/5 rounded-[3rem] p-12 text-center shadow-2xl">
-          <h2 className="text-3xl font-black text-white mb-8">Treinamento de {deck.name}</h2>
-          <p className="text-slate-400 mb-8 font-medium">Identifique-se para começar o treinamento e registrar seu progresso.</p>
-          <div className="space-y-4 mb-10">
-            <input type="text" placeholder="Seu Nome Completo" value={student.name} onChange={e => setStudent(p => ({...p, name: e.target.value}))} className="w-full bg-slate-950 border border-white/5 rounded-2xl px-6 py-4 text-white outline-none focus:ring-2 focus:ring-indigo-500 transition-all"/>
-            <input type="tel" placeholder="Seu WhatsApp" value={student.phone} onChange={e => setStudent(p => ({...p, phone: e.target.value}))} className="w-full bg-slate-950 border border-white/5 rounded-2xl px-6 py-4 text-white outline-none focus:ring-2 focus:ring-indigo-500 transition-all"/>
+          <h2 className="text-3xl font-black text-white mb-2">Treinamento de</h2>
+          <h3 className="text-xl font-bold text-indigo-400 mb-8">{deck.name}</h3>
+          
+          <div className="bg-indigo-500/5 border border-indigo-500/10 rounded-2xl p-6 mb-8 flex items-center justify-between">
+            <div className="text-left">
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Tempo Total</p>
+              <p className="text-white font-black text-xl">{deck.durationMinutes} Minutos</p>
+            </div>
+            <div className="text-right">
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Questões</p>
+              <p className="text-white font-black text-xl">{deck.cards.length}</p>
+            </div>
           </div>
-          <button disabled={!student.name || !student.phone} onClick={() => setStep('play')} className="w-full py-5 bg-indigo-600 text-white font-black rounded-2xl shadow-xl hover:bg-indigo-500 disabled:opacity-20 transition-all">Iniciar Treino</button>
+
+          <div className="space-y-6 mb-10 text-left">
+            <div>
+              <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2 block">Identificação do Aluno</label>
+              <div className="space-y-3">
+                <input type="text" placeholder="Seu Nome Completo" value={student.name} onChange={e => setStudent(p => ({...p, name: e.target.value}))} className="w-full bg-slate-950 border border-white/5 rounded-2xl px-6 py-4 text-white outline-none focus:ring-2 focus:ring-indigo-500 transition-all"/>
+                <input type="tel" placeholder="Seu WhatsApp" value={student.phone} onChange={e => setStudent(p => ({...p, phone: e.target.value}))} className="w-full bg-slate-950 border border-white/5 rounded-2xl px-6 py-4 text-white outline-none focus:ring-2 focus:ring-indigo-500 transition-all"/>
+              </div>
+            </div>
+          </div>
+
+          <button 
+            disabled={!student.name || !student.phone} 
+            onClick={() => setStep('play')} 
+            className="w-full py-5 bg-indigo-600 text-white font-black rounded-2xl shadow-xl hover:bg-indigo-500 disabled:opacity-20 transition-all"
+          >
+            Iniciar Treino
+          </button>
+          <button onClick={onBack} className="mt-6 text-slate-500 font-bold uppercase text-[10px] tracking-widest hover:text-white transition-colors">Voltar</button>
         </div>
       </div>
     );

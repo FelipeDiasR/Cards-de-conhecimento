@@ -9,11 +9,11 @@ const App: React.FC = () => {
   const [viewMode, setViewMode] = useState<ViewMode>('dashboard');
   const [decks, setDecks] = useState<Deck[]>([initialDeck]);
   const [activeDeck, setActiveDeck] = useState<Deck | null>(null);
+  const [editingDeck, setEditingDeck] = useState<Deck | null>(null);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
-    // Carregar dados locais
     const savedDecks = localStorage.getItem('knowledge_ia_decks');
     const savedAttempts = localStorage.getItem('knowledge_ia_results');
     
@@ -27,17 +27,18 @@ const App: React.FC = () => {
       try { setAttempts(JSON.parse(savedAttempts)); } catch (e) {}
     }
 
-    // Gerenciamento de Rota (Link de Aluno)
     const handleRoute = () => {
       const hash = window.location.hash.replace('#', '');
       if (hash && hash.includes('|')) {
         const [id, duration] = hash.split('|');
-        // Busca em todos os decks disponíveis
-        const allDecks = savedDecks ? [initialDeck, ...JSON.parse(savedDecks)] : [initialDeck];
+        const localDecksStr = localStorage.getItem('knowledge_ia_decks');
+        const localDecks = localDecksStr ? JSON.parse(localDecksStr) : [];
+        const allDecks = [initialDeck, ...localDecks];
         const deckToPlay = allDecks.find(d => d.id === id);
         
         if (deckToPlay) {
-          setActiveDeck({ ...deckToPlay, durationMinutes: parseInt(duration) || deckToPlay.durationMinutes });
+          const finalDuration = parseInt(duration) || deckToPlay.durationMinutes;
+          setActiveDeck({ ...deckToPlay, durationMinutes: finalDuration });
           setViewMode('training');
         }
       } else {
@@ -57,11 +58,28 @@ const App: React.FC = () => {
   };
 
   const handleShare = (deck: Deck) => {
-    // Garante que o link use a URL atual do deploy
     const baseUrl = window.location.href.split('#')[0];
     const url = `${baseUrl}#${deck.id}|${deck.durationMinutes}`;
     navigator.clipboard.writeText(url);
     showToastMessage("Link de treinamento copiado!");
+  };
+
+  const handleSaveDeck = (deck: Deck) => {
+    const currentSavedStr = localStorage.getItem('knowledge_ia_decks');
+    let currentSaved = currentSavedStr ? JSON.parse(currentSavedStr) : [];
+    
+    const index = currentSaved.findIndex((d: Deck) => d.id === deck.id);
+    if (index >= 0) {
+      currentSaved[index] = deck;
+    } else {
+      currentSaved.push(deck);
+    }
+
+    localStorage.setItem('knowledge_ia_decks', JSON.stringify(currentSaved));
+    setDecks([initialDeck, ...currentSaved]);
+    setViewMode('dashboard');
+    setEditingDeck(null);
+    showToastMessage("Treinamento salvo com sucesso!");
   };
 
   const saveAttempt = (attempt: Attempt) => {
@@ -90,7 +108,7 @@ const App: React.FC = () => {
           {viewMode === 'dashboard' && (
             <div className="flex gap-3">
               <button onClick={() => setViewMode('results')} className="px-5 py-2 text-xs font-black uppercase tracking-widest text-slate-400 hover:text-white transition-colors">Relatórios</button>
-              <button onClick={() => setViewMode('editor')} className="px-6 py-2 bg-white text-black text-xs font-black uppercase tracking-widest rounded-xl hover:bg-indigo-400 hover:text-white transition-all">Novo Treinamento</button>
+              <button onClick={() => { setEditingDeck(null); setViewMode('editor'); }} className="px-6 py-2 bg-white text-black text-xs font-black uppercase tracking-widest rounded-xl hover:bg-indigo-400 hover:text-white transition-all">Novo Treinamento</button>
             </div>
           )}
         </div>
@@ -106,16 +124,22 @@ const App: React.FC = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {decks.map(deck => (
-                <div key={deck.id} className="group relative bg-slate-900/50 border border-white/5 rounded-[2.5rem] p-8 hover:bg-slate-900 transition-all hover:scale-[1.02] hover:border-indigo-500/50 shadow-xl flex flex-col min-h-[320px]">
+                <div key={deck.id} className="group relative bg-slate-900/50 border border-white/5 rounded-[2.5rem] p-8 hover:bg-slate-900 transition-all hover:border-indigo-500/50 shadow-xl flex flex-col min-h-[320px]">
                   <div className="flex justify-between items-start mb-8">
                     <span className="bg-indigo-500/10 text-indigo-400 px-4 py-1.5 rounded-full text-[10px] font-black uppercase border border-indigo-500/20">{deck.cards.length} Cards</span>
-                    <button onClick={() => handleShare(deck)} className="p-3 bg-white/5 text-white rounded-xl hover:bg-indigo-600 transition-all active:scale-90">
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 100-2.684 3 3 0 000 2.684zm0 9.368a3 3 0 100-2.684 3 3 0 000 2.684z"></path></svg>
-                    </button>
+                    <div className="flex gap-2">
+                      <button onClick={() => { setEditingDeck(deck); setViewMode('editor'); }} className="p-3 bg-white/5 text-slate-400 rounded-xl hover:bg-white/10 hover:text-white transition-all">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                      </button>
+                      <button onClick={() => handleShare(deck)} className="p-3 bg-indigo-600/10 text-indigo-400 rounded-xl hover:bg-indigo-600 hover:text-white transition-all">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 100-2.684 3 3 0 000 2.684zm0 9.368a3 3 0 100-2.684 3 3 0 000 2.684z"></path></svg>
+                      </button>
+                    </div>
                   </div>
                   <h3 className="text-2xl font-bold text-white mb-6 group-hover:text-indigo-400 transition-colors leading-tight line-clamp-3">{deck.name}</h3>
-                  <div className="flex items-center gap-4 mt-auto">
-                    <button onClick={() => window.location.hash = `${deck.id}|${deck.durationMinutes}`} className="flex-1 py-3 bg-indigo-600/10 text-indigo-400 font-black text-[10px] uppercase tracking-widest rounded-xl hover:bg-indigo-600 hover:text-white transition-all">Testar Agora</button>
+                  <div className="mt-auto space-y-3">
+                    <p className="text-[10px] font-black text-slate-500 uppercase">Configuração: <span className="text-indigo-400">{deck.durationMinutes} min</span></p>
+                    <button onClick={() => window.location.hash = `${deck.id}|${deck.durationMinutes}`} className="w-full py-3 bg-indigo-600 text-white font-black text-[10px] uppercase tracking-widest rounded-xl hover:bg-indigo-500 transition-all shadow-lg active:scale-95">Testar Agora</button>
                   </div>
                 </div>
               ))}
@@ -128,13 +152,11 @@ const App: React.FC = () => {
         )}
 
         {viewMode === 'editor' && (
-          <DeckManager onAddDeck={(d) => {
-            const currentSaved = JSON.parse(localStorage.getItem('knowledge_ia_decks') || '[]');
-            const updated = [...currentSaved, d];
-            setDecks([initialDeck, ...updated]);
-            localStorage.setItem('knowledge_ia_decks', JSON.stringify(updated));
-            setViewMode('dashboard');
-          }} onBack={() => setViewMode('dashboard')} />
+          <DeckManager 
+            initialDeck={editingDeck || undefined}
+            onAddDeck={handleSaveDeck} 
+            onBack={() => { setEditingDeck(null); setViewMode('dashboard'); }} 
+          />
         )}
 
         {viewMode === 'results' && (
