@@ -50,7 +50,7 @@ const DeckManager: React.FC<DeckManagerProps> = ({ initialDeck, onAddDeck, onBac
       }
 
       onAddDeck({
-        id: initialDeck?.id || `deck-${Date.now()}`,
+        id: initialDeck?.id || '', // Firebase vai gerar o ID
         name: deckName,
         cards,
         createdAt: initialDeck?.createdAt || Date.now(),

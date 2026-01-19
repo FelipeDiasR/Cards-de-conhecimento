@@ -16,6 +16,17 @@ export interface Attempt {
   completedAt: number;
   totalCards: number;
   answeredCards: number;
+  answers?: CardAnswer[]; // Novo: detalhes de cada resposta
+}
+
+export interface CardAnswer {
+  cardId: string;
+  question: string;
+  correctAnswer: string;
+  userAnswer: string;
+  score: number;
+  feedback: string;
+  answeredAt: number;
 }
 
 export interface Deck {

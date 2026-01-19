@@ -1,17 +1,25 @@
-
 {
   "name": "cards-de-conhecimento-ia",
   "version": "1.0.0",
   "private": true,
   "description": "Plataforma de Treinamento com Flashcards e IA",
   "scripts": {
-    "dev": "npx serve .",
-    "start": "npx serve .",
-    "build": "echo 'No build step needed for esm.sh version'"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
+    "@google/genai": "^1.37.0",
+    "firebase": "^12.8.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "@google/genai": "^1.37.0"
+    "react-router-dom": "^7.12.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
   }
 }

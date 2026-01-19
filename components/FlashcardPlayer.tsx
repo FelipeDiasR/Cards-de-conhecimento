@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Flashcard, Deck, Attempt } from '../types';
+import { Flashcard, Deck, Attempt, CardAnswer } from '../types';
 import { gradeStudentAnswer, explainConcept } from '../services/gemini';
 
 interface FlashcardPlayerProps {
@@ -19,6 +19,7 @@ const FlashcardPlayer: React.FC<FlashcardPlayerProps> = ({ deck, isAdmin, onFini
   const [isExplaining, setIsExplaining] = useState(false);
   const [explanation, setExplanation] = useState<string | null>(null);
   const [results, setResults] = useState<Record<number, { score: number, feedback: string }>>({});
+  const [answers, setAnswers] = useState<CardAnswer[]>([]); // Novo: armazena detalhes de cada resposta
   const [timeLeft, setTimeLeft] = useState(deck.durationMinutes * 60);
   const [finalGrade, setFinalGrade] = useState(0);
   const [isConfirmingFinish, setIsConfirmingFinish] = useState(false);
@@ -63,7 +64,8 @@ const FlashcardPlayer: React.FC<FlashcardPlayerProps> = ({ deck, isAdmin, onFini
       finalScore: finalScoreValue / 100,
       completedAt: Date.now(),
       totalCards: deck.cards.length,
-      answeredCards: Object.keys(results).length
+      answeredCards: Object.keys(results).length,
+      answers: answers // Novo: inclui todas as respostas detalhadas
     });
     setStep('final');
   };
@@ -72,7 +74,8 @@ const FlashcardPlayer: React.FC<FlashcardPlayerProps> = ({ deck, isAdmin, onFini
     const responseToGrade = choiceValue || userResponse;
     if (!responseToGrade.trim()) return;
     setIsAnalyzing(true);
-    setExplanation(null); // Limpa explicação anterior
+    setExplanation(null);
+    
     let result;
     if (isMultipleChoice) {
       const isCorrect = responseToGrade.toLowerCase() === currentCard.answer.toLowerCase();
@@ -80,7 +83,21 @@ const FlashcardPlayer: React.FC<FlashcardPlayerProps> = ({ deck, isAdmin, onFini
     } else {
       result = await gradeStudentAnswer(currentCard.question, currentCard.answer, responseToGrade);
     }
+    
     setResults(prev => ({ ...prev, [currentIndex]: result }));
+    
+    // Novo: Salva detalhes da resposta
+    const cardAnswer: CardAnswer = {
+      cardId: currentCard.id,
+      question: currentCard.question,
+      correctAnswer: currentCard.answer,
+      userAnswer: responseToGrade,
+      score: result.score,
+      feedback: result.feedback,
+      answeredAt: Date.now()
+    };
+    setAnswers(prev => [...prev, cardAnswer]);
+    
     setIsAnalyzing(false);
   };
 

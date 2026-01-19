@@ -1,0 +1,5 @@
+"O que é JavaScript?","JavaScript é uma linguagem de programação usada para criar interatividade em páginas web"
+"Qual é a sintaxe correta para declarar uma variável em JavaScript?","let nome = 'João'","var nome = João|let nome = 'João'|const nome = João|variable nome = 'João'"
+"Para que serve o Git?","Git é um sistema de controle de versão distribuído usado para rastrear mudanças no código"
+"Qual comando cria um novo repositório Git?","git init","git start|git create|git init|git new"
+"O que é um commit no Git?","Um commit é um snapshot do seu código em um determinado momento, com uma mensagem descritiva"
