@@ -2,6 +2,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Flashcard, Deck, Attempt, CardAnswer } from '../types';
 import { gradeStudentAnswer, explainConcept } from '../services/gemini';
+import { useTheme } from '../contexts/ThemeContext';
+import ThemeToggle from './ThemeToggle';
 
 interface FlashcardPlayerProps {
   deck: Deck;
@@ -11,6 +13,7 @@ interface FlashcardPlayerProps {
 }
 
 const FlashcardPlayer: React.FC<FlashcardPlayerProps> = ({ deck, isAdmin, onFinish, onBack }) => {
+  const { isDark } = useTheme();
   const [step, setStep] = useState<'intro' | 'play' | 'final' | 'thanks'>('intro');
   const [student, setStudent] = useState({ name: '', phone: '' });
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -123,23 +126,63 @@ const FlashcardPlayer: React.FC<FlashcardPlayerProps> = ({ deck, isAdmin, onFini
   if (step === 'intro') {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] animate-pop">
-        <div className="w-full max-w-lg glass-card rounded-[3rem] p-12 text-center shadow-2xl border border-white/10">
-          <h2 className="text-3xl font-black text-white mb-2 uppercase tracking-tighter">Treinamento IA</h2>
-          <h3 className="text-xl font-bold text-indigo-400 mb-8">{deck.name}</h3>
+        <div className={`w-full max-w-lg rounded-[3rem] p-12 text-center shadow-2xl border ${
+          isDark 
+            ? 'glass-card border-white/10'
+            : 'bg-white border-slate-200'
+        }`}>
+          <h2 className={`text-3xl font-black mb-2 uppercase tracking-tighter ${isDark ? 'text-white' : 'text-slate-900'}`}>Treinamento IA</h2>
+          <h3 className={`text-xl font-bold mb-8 ${isDark ? 'text-indigo-400' : 'text-indigo-600'}`}>{deck.name}</h3>
           
-          <div className="bg-slate-950/50 rounded-2xl p-6 mb-8 flex items-center justify-between text-left border border-white/5">
-            <div><p className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Tempo Limite</p><p className="text-white font-black text-lg">{deck.durationMinutes} min</p></div>
-            <div className="text-right"><p className="text-[9px] font-black uppercase text-slate-500 tracking-widest">Total de Cards</p><p className="text-white font-black text-lg">{deck.cards.length}</p></div>
+          <div className={`rounded-2xl p-6 mb-8 flex items-center justify-between text-left border ${
+            isDark 
+              ? 'bg-slate-950/50 border-white/5'
+              : 'bg-slate-50 border-slate-200'
+          }`}>
+            <div>
+              <p className={`text-[9px] font-black uppercase tracking-widest ${isDark ? 'text-slate-500' : 'text-slate-600'}`}>Tempo Limite</p>
+              <p className={`font-black text-lg ${isDark ? 'text-white' : 'text-slate-900'}`}>{deck.durationMinutes} min</p>
+            </div>
+            <div className="text-right">
+              <p className={`text-[9px] font-black uppercase tracking-widest ${isDark ? 'text-slate-500' : 'text-slate-600'}`}>Total de Cards</p>
+              <p className={`font-black text-lg ${isDark ? 'text-white' : 'text-slate-900'}`}>{deck.cards.length}</p>
+            </div>
           </div>
 
           <div className="space-y-4 mb-10 text-left">
-            <input type="text" placeholder="Seu Nome Completo" value={student.name} onChange={e => setStudent(p => ({...p, name: e.target.value}))} className="w-full bg-slate-950/50 border border-white/5 rounded-2xl px-6 py-4 text-white outline-none focus:ring-1 focus:ring-indigo-500 transition-all font-medium"/>
-            <input type="tel" placeholder="Seu WhatsApp (ex: 11999999999)" value={student.phone} onChange={e => setStudent(p => ({...p, phone: e.target.value}))} className="w-full bg-slate-950/50 border border-white/5 rounded-2xl px-6 py-4 text-white outline-none focus:ring-1 focus:ring-indigo-500 transition-all font-medium"/>
+            <input 
+              type="text" 
+              placeholder="Seu Nome Completo" 
+              value={student.name} 
+              onChange={e => setStudent(p => ({...p, name: e.target.value}))} 
+              className={`w-full rounded-2xl px-6 py-4 outline-none focus:ring-1 focus:ring-indigo-500 transition-all font-medium border ${
+                isDark 
+                  ? 'bg-slate-950/50 border-white/5 text-white placeholder:text-slate-600'
+                  : 'bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400'
+              }`}
+            />
+            <input 
+              type="tel" 
+              placeholder="Seu WhatsApp (ex: 11999999999)" 
+              value={student.phone} 
+              onChange={e => setStudent(p => ({...p, phone: e.target.value}))} 
+              className={`w-full rounded-2xl px-6 py-4 outline-none focus:ring-1 focus:ring-indigo-500 transition-all font-medium border ${
+                isDark 
+                  ? 'bg-slate-950/50 border-white/5 text-white placeholder:text-slate-600'
+                  : 'bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400'
+              }`}
+            />
           </div>
 
-          <button disabled={!student.name} onClick={() => setStep('play')} className="w-full py-5 bg-indigo-600 text-white font-black rounded-2xl shadow-xl hover:bg-indigo-500 disabled:opacity-20 transition-all uppercase text-sm tracking-widest">Começar Agora</button>
+          <button 
+            disabled={!student.name} 
+            onClick={() => setStep('play')} 
+            className="w-full py-5 bg-indigo-600 text-white font-black rounded-2xl shadow-xl hover:bg-indigo-500 disabled:opacity-20 transition-all uppercase text-sm tracking-widest"
+          >
+            Começar Agora
+          </button>
           
-          <p className="mt-6 text-[9px] text-slate-600 font-bold uppercase tracking-widest italic">Powered by Fabiano Miranda</p>
+          <p className={`mt-6 text-[9px] font-bold uppercase tracking-widest italic ${isDark ? 'text-slate-600' : 'text-slate-500'}`}>Powered by Fabiano Miranda</p>
         </div>
       </div>
     );
@@ -149,11 +192,19 @@ const FlashcardPlayer: React.FC<FlashcardPlayerProps> = ({ deck, isAdmin, onFini
     const isSuccess = finalGrade >= 70;
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] animate-pop">
-        <div className="w-full max-w-lg glass-card rounded-[3.5rem] p-12 text-center shadow-2xl border border-white/10">
+        <div className={`w-full max-w-lg rounded-[3.5rem] p-12 text-center shadow-2xl border ${
+          isDark 
+            ? 'glass-card border-white/10'
+            : 'bg-white border-slate-200'
+        }`}>
           <h2 className={`text-4xl font-black mb-2 ${isSuccess ? 'text-emerald-400' : 'text-rose-400'}`}>TREINO CONCLUÍDO</h2>
-          <div className="bg-slate-950/50 rounded-[2.5rem] p-10 mb-8 border border-white/5 shadow-inner">
+          <div className={`rounded-[2.5rem] p-10 mb-8 border shadow-inner ${
+            isDark 
+              ? 'bg-slate-950/50 border-white/5'
+              : 'bg-slate-50 border-slate-200'
+          }`}>
              <span className={`text-7xl font-black ${isSuccess ? 'text-emerald-400' : 'text-rose-400'}`}>{finalGrade.toFixed(1)}</span>
-             <p className="text-[10px] font-black text-slate-500 uppercase mt-4 tracking-widest">Sua Nota Final</p>
+             <p className={`text-[10px] font-black uppercase mt-4 tracking-widest ${isDark ? 'text-slate-500' : 'text-slate-600'}`}>Sua Nota Final</p>
           </div>
           
           <div className="space-y-4">
@@ -167,7 +218,16 @@ const FlashcardPlayer: React.FC<FlashcardPlayerProps> = ({ deck, isAdmin, onFini
             </a>
           </div>
           
-          <button onClick={() => setStep('thanks')} className="w-full mt-10 py-3 text-slate-600 font-bold uppercase text-[9px] tracking-[0.3em] hover:text-white transition-all">Encerrar e Sair</button>
+          <button 
+            onClick={() => setStep('thanks')} 
+            className={`w-full mt-10 py-3 font-bold uppercase text-[9px] tracking-[0.3em] transition-all ${
+              isDark 
+                ? 'text-slate-600 hover:text-white'
+                : 'text-slate-500 hover:text-slate-900'
+            }`}
+          >
+            Encerrar e Sair
+          </button>
         </div>
       </div>
     );
@@ -176,11 +236,11 @@ const FlashcardPlayer: React.FC<FlashcardPlayerProps> = ({ deck, isAdmin, onFini
   if (step === 'thanks') {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center animate-pop">
-        <h2 className="text-4xl font-black mb-4">Finalizado!</h2>
-        <p className="text-slate-400 mb-10 text-sm">Seus dados foram enviados ao n8n e registrados na planilha.</p>
+        <h2 className={`text-4xl font-black mb-4 ${isDark ? 'text-white' : 'text-slate-900'}`}>Finalizado!</h2>
+        <p className={`mb-10 text-sm ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Seus dados foram enviados ao n8n e registrados na planilha.</p>
         <div className="flex flex-col gap-4">
           <button onClick={onBack} className="px-12 py-5 bg-indigo-600 text-white rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-indigo-500 transition-all shadow-xl">Voltar ao Início</button>
-          <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" className="text-indigo-400 font-black uppercase text-[10px] tracking-widest py-2 hover:underline">Powered by Fabiano Miranda</a>
+          <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" className={`font-black uppercase text-[10px] tracking-widest py-2 hover:underline ${isDark ? 'text-indigo-400' : 'text-indigo-600'}`}>Powered by Fabiano Miranda</a>
         </div>
       </div>
     );
@@ -188,37 +248,74 @@ const FlashcardPlayer: React.FC<FlashcardPlayerProps> = ({ deck, isAdmin, onFini
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 pb-32">
-      <div className="flex justify-between items-center glass-card px-8 py-5 rounded-3xl sticky top-24 z-40 shadow-2xl border border-white/10">
-        <div className="flex flex-col">
-          <span className="text-[9px] font-black uppercase text-slate-500 mb-1">Questão Atual</span>
-          <span className="text-white font-black text-sm">{currentIndex + 1} / {deck.cards.length}</span>
+      {/* Header com timer e botão de tema */}
+      <div className={`flex justify-between items-center px-8 py-5 rounded-3xl sticky top-6 z-40 shadow-2xl border ${
+        isDark 
+          ? 'glass-card border-white/10'
+          : 'bg-white border-slate-200'
+      }`}>
+        <div className="flex items-center gap-6">
+          <div className="flex flex-col">
+            <span className={`text-[9px] font-black uppercase mb-1 ${isDark ? 'text-slate-500' : 'text-slate-600'}`}>Questão Atual</span>
+            <span className={`font-black text-sm ${isDark ? 'text-white' : 'text-slate-900'}`}>{currentIndex + 1} / {deck.cards.length}</span>
+          </div>
+          <ThemeToggle />
         </div>
         <div className="flex flex-col items-end">
-          <span className="text-[9px] font-black uppercase text-slate-500 mb-1">Tempo de Treino</span>
-          <span className={`font-mono font-black text-xl ${timeLeft < 60 ? 'text-red-500 animate-pulse' : 'text-indigo-400'}`}>
+          <span className={`text-[9px] font-black uppercase mb-1 ${isDark ? 'text-slate-500' : 'text-slate-600'}`}>Tempo de Treino</span>
+          <span className={`font-mono font-black text-xl ${timeLeft < 60 ? 'text-red-500 animate-pulse' : isDark ? 'text-indigo-400' : 'text-indigo-600'}`}>
             {Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}
           </span>
         </div>
       </div>
 
-      <div className="glass-card rounded-[3.5rem] p-12 shadow-2xl relative overflow-hidden border border-white/5">
-        <h3 className="text-2xl font-bold text-white mb-10 leading-relaxed">{currentCard.question}</h3>
+      <div className={`rounded-[3.5rem] p-12 shadow-2xl relative overflow-hidden border ${
+        isDark 
+          ? 'glass-card border-white/5'
+          : 'bg-white border-slate-200'
+      }`}>
+        <h3 className={`text-2xl font-bold mb-10 leading-relaxed ${isDark ? 'text-white' : 'text-slate-900'}`}>{currentCard.question}</h3>
         
         {!results[currentIndex] ? (
           <div className="space-y-6 animate-pop">
             {isMultipleChoice ? (
               <div className="grid grid-cols-1 gap-4">
                 {currentCard.options?.map((option, idx) => (
-                  <button key={idx} onClick={() => handleGrade(option)} className="w-full text-left p-6 bg-slate-950/50 border border-white/5 rounded-2xl hover:bg-indigo-600 transition-all group flex items-center gap-4 active:scale-95">
-                    <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center font-black group-hover:bg-white/20">{String.fromCharCode(65 + idx)}</div>
+                  <button 
+                    key={idx} 
+                    onClick={() => handleGrade(option)} 
+                    className={`w-full text-left p-6 border rounded-2xl transition-all group flex items-center gap-4 active:scale-95 ${
+                      isDark 
+                        ? 'bg-slate-950/50 border-white/5 hover:bg-indigo-600 text-white'
+                        : 'bg-slate-50 border-slate-200 hover:bg-indigo-600 hover:text-white text-slate-900'
+                    }`}
+                  >
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-black ${
+                      isDark 
+                        ? 'bg-white/5 group-hover:bg-white/20'
+                        : 'bg-slate-200 group-hover:bg-white/20'
+                    }`}>{String.fromCharCode(65 + idx)}</div>
                     <span className="text-lg font-medium">{option}</span>
                   </button>
                 ))}
               </div>
             ) : (
               <>
-                <textarea value={userResponse} onChange={e => setUserResponse(e.target.value)} placeholder="Sua resposta técnica..." className="w-full h-56 bg-slate-950/50 border border-white/5 rounded-[2rem] p-8 text-white text-lg outline-none focus:ring-1 focus:ring-indigo-500 transition-all resize-none font-medium shadow-inner" />
-                <button onClick={() => handleGrade()} disabled={isAnalyzing || !userResponse.trim()} className="w-full py-5 bg-indigo-600 text-white font-black rounded-2xl shadow-xl hover:bg-indigo-500 disabled:opacity-20 transition-all uppercase text-sm">
+                <textarea 
+                  value={userResponse} 
+                  onChange={e => setUserResponse(e.target.value)} 
+                  placeholder="Sua resposta técnica..." 
+                  className={`w-full h-56 rounded-[2rem] p-8 text-lg outline-none focus:ring-1 focus:ring-indigo-500 transition-all resize-none font-medium shadow-inner border ${
+                    isDark 
+                      ? 'bg-slate-950/50 border-white/5 text-white placeholder:text-slate-600'
+                      : 'bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400'
+                  }`}
+                />
+                <button 
+                  onClick={() => handleGrade()} 
+                  disabled={isAnalyzing || !userResponse.trim()} 
+                  className="w-full py-5 bg-indigo-600 text-white font-black rounded-2xl shadow-xl hover:bg-indigo-500 disabled:opacity-20 transition-all uppercase text-sm"
+                >
                   {isAnalyzing ? "IA Analisando..." : "Submeter Resposta"}
                 </button>
               </>
@@ -232,7 +329,7 @@ const FlashcardPlayer: React.FC<FlashcardPlayerProps> = ({ deck, isAdmin, onFini
                 <div className={`text-5xl font-black ${results[currentIndex].score >= 50 ? 'text-emerald-400' : 'text-rose-400'}`}>{results[currentIndex].score}</div>
                 <span className="text-[8px] font-black text-slate-500 uppercase mt-2">Score</span>
               </div>
-              <p className="text-white font-bold text-lg leading-relaxed flex-1">{results[currentIndex].feedback}</p>
+              <p className={`font-bold text-lg leading-relaxed flex-1 ${isDark ? 'text-white' : 'text-slate-900'}`}>{results[currentIndex].feedback}</p>
             </div>
 
             {/* Seção de Análise do Tutor IA */}
@@ -240,7 +337,11 @@ const FlashcardPlayer: React.FC<FlashcardPlayerProps> = ({ deck, isAdmin, onFini
               <button 
                 onClick={handleAskExplanation} 
                 disabled={isExplaining}
-                className="w-full py-4 bg-white/5 text-indigo-400 border border-indigo-500/20 rounded-2xl font-black uppercase text-[10px] tracking-widest hover:bg-indigo-500/10 transition-all flex items-center justify-center gap-3"
+                className={`w-full py-4 border rounded-2xl font-black uppercase text-[10px] tracking-widest transition-all flex items-center justify-center gap-3 ${
+                  isDark 
+                    ? 'bg-white/5 text-indigo-400 border-indigo-500/20 hover:bg-indigo-500/10'
+                    : 'bg-indigo-50 text-indigo-600 border-indigo-200 hover:bg-indigo-100'
+                }`}
               >
                 {isExplaining ? (
                   <>
@@ -260,8 +361,8 @@ const FlashcardPlayer: React.FC<FlashcardPlayerProps> = ({ deck, isAdmin, onFini
                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                    <span className="text-[10px] font-black uppercase tracking-widest">Análise do Tutor Profissional</span>
                 </div>
-                <div className="prose prose-invert max-w-none">
-                  <p className="text-slate-300 text-sm leading-relaxed whitespace-pre-wrap">{explanation}</p>
+                <div className={`prose prose-invert max-w-none ${isDark ? '' : 'prose-slate'}`}>
+                  <p className={`text-sm leading-relaxed whitespace-pre-wrap ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{explanation}</p>
                 </div>
               </div>
             )}
@@ -276,7 +377,11 @@ const FlashcardPlayer: React.FC<FlashcardPlayerProps> = ({ deck, isAdmin, onFini
       </div>
 
       {/* Botão de Saída Antecipada com Disclaimer de Segurança */}
-      <div className="flex flex-col items-center gap-4 mt-12 bg-slate-900/40 p-8 rounded-[2rem] border border-white/5">
+      <div className={`flex flex-col items-center gap-4 mt-12 p-8 rounded-[2rem] border ${
+        isDark 
+          ? 'bg-slate-900/40 border-white/5'
+          : 'bg-slate-50 border-slate-200'
+      }`}>
         <button 
           onClick={() => setIsConfirmingFinish(true)} 
           className="px-12 py-4 bg-rose-600/10 text-rose-400 hover:bg-rose-600 hover:text-white border border-rose-500/20 rounded-2xl transition-all text-[11px] font-black uppercase tracking-[0.2em] shadow-lg active:scale-95"
@@ -284,10 +389,10 @@ const FlashcardPlayer: React.FC<FlashcardPlayerProps> = ({ deck, isAdmin, onFini
           Encerrar Treinamento Agora
         </button>
         <div className="flex flex-col gap-1 items-center px-4">
-          <p className="text-[10px] text-slate-400 uppercase font-black tracking-widest text-center leading-relaxed">
+          <p className={`text-[10px] uppercase font-black tracking-widest text-center leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
              ⚠️ IMPORTANTE: Ao encerrar agora, seus resultados parciais serão enviados imediatamente.
           </p>
-          <p className="text-[9px] text-slate-600 uppercase font-bold tracking-widest text-center leading-relaxed">
+          <p className={`text-[9px] uppercase font-bold tracking-widest text-center leading-relaxed ${isDark ? 'text-slate-600' : 'text-slate-500'}`}>
              Sua nota será calculada com base apenas nas questões respondidas até este momento.
           </p>
         </div>
@@ -295,12 +400,25 @@ const FlashcardPlayer: React.FC<FlashcardPlayerProps> = ({ deck, isAdmin, onFini
 
       {isConfirmingFinish && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-950/95 backdrop-blur-md animate-pop">
-          <div className="glass-card p-12 rounded-[3.5rem] max-w-lg w-full text-center border border-white/10 shadow-2xl">
-            <h3 className="text-2xl font-black text-white mb-6 uppercase tracking-tighter">Confirmar Encerramento?</h3>
-            <p className="text-slate-400 text-sm mb-10 leading-relaxed font-medium">Seu progresso será registrado e os dados enviados para a planilha de controle e para o n8n. Deseja prosseguir?</p>
+          <div className={`p-12 rounded-[3.5rem] max-w-lg w-full text-center shadow-2xl border ${
+            isDark 
+              ? 'glass-card border-white/10'
+              : 'bg-white border-slate-200'
+          }`}>
+            <h3 className={`text-2xl font-black mb-6 uppercase tracking-tighter ${isDark ? 'text-white' : 'text-slate-900'}`}>Confirmar Encerramento?</h3>
+            <p className={`text-sm mb-10 leading-relaxed font-medium ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Seu progresso será registrado e os dados enviados para a planilha de controle e para o n8n. Deseja prosseguir?</p>
             <div className="flex flex-col gap-4">
-              <button onClick={handleFinish} className="w-full py-5 bg-rose-600 text-white font-black rounded-2xl uppercase text-sm shadow-xl active:scale-95 transition-all">Sim, Salvar e Encerrar</button>
-              <button onClick={() => setIsConfirmingFinish(false)} className="w-full py-5 bg-white/5 text-slate-400 font-bold rounded-2xl uppercase text-[10px] tracking-widest border border-white/5">Voltar ao Treinamento</button>
+              <button onClick={handleFinish} className="w-full py-5 bg-rose-600 text-white font-black rounded-2xl uppercase text-sm shadow-xl active:scale-95 transition-all hover:bg-rose-700">Sim, Salvar e Encerrar</button>
+              <button 
+                onClick={() => setIsConfirmingFinish(false)} 
+                className={`w-full py-5 font-bold rounded-2xl uppercase text-[10px] tracking-widest border ${
+                  isDark 
+                    ? 'bg-white/5 text-slate-400 border-white/5'
+                    : 'bg-slate-50 text-slate-600 border-slate-200'
+                }`}
+              >
+                Voltar ao Treinamento
+              </button>
             </div>
           </div>
         </div>

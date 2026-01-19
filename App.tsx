@@ -5,6 +5,7 @@ import Dashboard from './pages/Dashboard';
 import EditorPage from './pages/EditorPage';
 import TrainingPage from './pages/TrainingPage';
 import ResultsPage from './pages/ResultsPage';
+import { ThemeProvider } from './contexts/ThemeContext';
 
 const App: React.FC = () => {
   const [teacherConfig, setTeacherConfig] = useState({
@@ -95,8 +96,9 @@ const App: React.FC = () => {
   };
 
   return (
-    <BrowserRouter>
-      <div className="min-h-screen bg-[#020617] text-slate-200 font-sans">
+    <ThemeProvider>
+      <BrowserRouter>
+        <div className="min-h-screen bg-[#020617] text-slate-200 font-sans">
         {toast && (
           <div className="fixed top-10 left-1/2 -translate-x-1/2 z-[100] bg-indigo-600 text-white px-8 py-4 rounded-2xl shadow-2xl font-bold border border-white/20 animate-pop">
             {toast}
@@ -188,6 +190,7 @@ const App: React.FC = () => {
         )}
       </div>
     </BrowserRouter>
+    </ThemeProvider>
   );
 };
 
