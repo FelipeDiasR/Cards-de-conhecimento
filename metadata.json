@@ -1,5 +1,5 @@
 {
-  "name": "Cards de Conhecimento IA",
-  "description": "Uma plataforma dinâmica de flashcards para treinamento em IA e Ciência de Dados, com explicações geradas por IA e suporte a múltiplos conjuntos de dados via CSV.",
+  "name": "Flashcards",
+  "description": "Plataforma de treinamento dinâmico com IA.",
   "requestFramePermissions": []
 }

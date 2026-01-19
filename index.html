@@ -4,10 +4,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cards de Conhecimento IA</title>
+    <title>Flashcards</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-      // Garante que o objeto process exista para o SDK da Google
       window.process = window.process || { env: { API_KEY: "" } };
     </script>
     <style>
@@ -17,6 +16,22 @@
         background-color: #020617;
         color: #f8fafc;
         margin: 0;
+        overflow-x: hidden;
+      }
+      @keyframes pop {
+        0% { transform: scale(0.95); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+      .animate-pop { animation: pop 0.4s ease-out forwards; }
+      
+      .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+      .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+      .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+      
+      .glass-card {
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
       }
     </style>
   <script type="importmap">

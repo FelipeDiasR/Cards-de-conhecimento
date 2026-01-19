@@ -3,6 +3,7 @@ export interface Flashcard {
   id: string;
   question: string;
   answer: string;
+  options?: string[]; // Novo campo para questões de múltipla escolha
 }
 
 export interface Attempt {
