@@ -28,7 +28,7 @@ const FlashcardPlayer: React.FC<FlashcardPlayerProps> = ({ deck, isAdmin, onFini
   const [isConfirmingFinish, setIsConfirmingFinish] = useState(false);
 
   const timerRef = useRef<any>(null);
-  const linkedinUrl = "https://www.linkedin.com/in/fabianomiranda/";
+  const linkedinUrl = "https://www.linkedin.com/in/fmsoul/";
 
   const currentCard = deck.cards[currentIndex];
   const isMultipleChoice = currentCard.options && currentCard.options.length > 0;
@@ -238,10 +238,7 @@ const FlashcardPlayer: React.FC<FlashcardPlayerProps> = ({ deck, isAdmin, onFini
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center animate-pop">
         <h2 className={`text-4xl font-black mb-4 ${isDark ? 'text-white' : 'text-slate-900'}`}>Finalizado!</h2>
         <p className={`mb-10 text-sm ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Seus dados foram enviados ao n8n e registrados na planilha.</p>
-        <div className="flex flex-col gap-4">
-          <button onClick={onBack} className="px-12 py-5 bg-indigo-600 text-white rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-indigo-500 transition-all shadow-xl">Voltar ao Início</button>
-          <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" className={`font-black uppercase text-[10px] tracking-widest py-2 hover:underline ${isDark ? 'text-indigo-400' : 'text-indigo-600'}`}>Powered by Fabiano Miranda</a>
-        </div>
+        <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" className={`font-black uppercase text-[10px] tracking-widest py-2 hover:underline ${isDark ? 'text-indigo-400' : 'text-indigo-600'}`}>Powered by Fabiano Miranda</a>
       </div>
     );
   }
